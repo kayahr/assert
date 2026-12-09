@@ -60,7 +60,14 @@ export function assertThrow(fn: () => unknown, error?: unknown, reason?: string)
         return checkThrow(error);
     }
     if (result instanceof Promise) {
-        return result.then(didNotThrow, checkThrow);
+        return (async () => {
+            try {
+                await result;
+            } catch (error) {
+                return checkThrow(error);
+            }
+            didNotThrow();
+        })();
     } else {
         didNotThrow();
     }
